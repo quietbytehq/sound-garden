@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Sound Garden • First sounds</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#153e3a;--deep:#125b50;--line:#d7e4db;--soft:#eef5ed;--muted:#476762}
+body{color:var(--ink);background:#f2f6ef;margin:0;font:clamp(16px,1.4vw,24px)/1.36 'Trebuchet MS',Arial,sans-serif}
+button{font:inherit;font-weight:bold;cursor:pointer;border:none;color:inherit;border-radius:14px;background:transparent;padding:.64em .88em;display:inline-flex;align-items:center;justify-content:center;gap:.5em;transition:background .15s,transform .15s}
+button:hover:enabled{background:#e3efe8;transform:translateY(-1px)}button:focus-visible{outline:4px solid #ce6912;outline-offset:1px}
+button:disabled{opacity:.45;cursor:default}
+svg{display:block;max-width:100%}.icon{width:1.27em;height:1.27em;flex:none}
+header,.row,footer,nav,.brand,.controls,.activities,aside,section,.words,.strip{display:flex;align-items:center}
+header,footer,.row{justify-content:space-between}header{padding:1.05em 0;gap:.4em}
+.brand{font-weight:900;letter-spacing:-.05em;font-size:1.45em;gap:.42em}.brand svg{width:1.55em}
+.controls{gap:.55em;font-size:.9em}.outline{border:1px solid #cbded3;background:white}
+#app{width:min(94%,1500px);margin:auto;padding-bottom:1em}
+main{display:grid;grid-template-columns:clamp(130px,15vw,235px) minmax(0,1fr);gap:1.25em}
+small,.eyebrow{font-size:.73em;text-transform:uppercase;letter-spacing:.12em;font-weight:800;color:var(--muted)}
+nav{flex-direction:column;gap:.5em;align-items:stretch}nav small{padding:.55em .15em}
+nav button{justify-content:flex-start;background:#fff;border:2px solid transparent;padding:.42em .55em;gap:.7em}
+nav button[aria-current]{border-color:var(--deep);background:#e0f1e7}
+.letter{height:2.55em;min-width:2.55em;border-radius:12px;display:grid;place-items:center}
+.letter svg{width:2.25em;height:2.25em}
+nav button span:last-child{font-size:.92em}
+.card{background:white;border:1px solid var(--line);border-radius:1.45em;box-shadow:0 6px 0 #dfeae0;overflow:hidden}
+.activities{gap:.28em;padding:.72em 1em;border-bottom:1px solid var(--line)}
+.activities button{flex:1;font-size:.94em;border-radius:12px}
+button.primary,button[aria-pressed=true]{color:white;background:var(--deep)}
+button.primary:hover:enabled,button[aria-pressed=true]:hover:enabled{background:#103f39}
+#content{padding:1.2em 1.45em .65em;text-align:center}
+h1{font-size:clamp(26px,2.65vw,50px);line-height:1.14;letter-spacing:-.035em;margin:.18em 0 .52em}
+section{min-height:clamp(195px,32vh,440px);justify-content:center;gap:1em;position:relative}
+.scene{border-radius:1em;overflow:hidden;background:#cbeffb;position:relative;width:100%;height:clamp(195px,32vh,440px)}
+.scene>svg{height:100%;width:100%}
+#caption{margin:.62em auto;font-size:1.25em;font-weight:600;max-width:38em}
+aside{background:#f4f6ee;border-radius:.85em;text-align:left;gap:.75em;padding:.8em 1em;color:#33524c}aside .icon{font-size:1.3em}
+footer{padding:.4em 1.45em 1em;font-size:.95em}#status{font-size:.8em;color:var(--muted);text-align:center}
+.picture{flex-direction:column;border:2px solid var(--line);position:relative;background:#fafbf6;width:29%;padding:.6em}
+.picture svg{width:min(100%,23vh);height:clamp(88px,22vh,290px)}
+.picture.good{border-color:#278061;background:#ddf6e5}.picture.miss{background:#fff2df;border-color:#ce8126}
+.cue{position:absolute;right:.35em;top:.35em;border-radius:50%;background:white;font-size:1.4em;width:1.5em}
+#trace{height:clamp(185px,32vh,435px);width:100%;background:#eff7f7;border-radius:1em}
+#again{position:absolute;right:1em;bottom:1em}
+@keyframes ink{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.draw{stroke-dasharray:1;animation:ink 1.5s linear both}
+.words{flex-direction:column;gap:1em;justify-content:center;min-height:inherit;width:100%;border-radius:1em;background:#f4f8f2;padding:.65em}
+.strip{gap:.5em;justify-content:center;flex-wrap:wrap}
+.tile,.slot{background:white;border:2px solid #cbded3;border-radius:14px;width:clamp(48px,6.8vw,105px);height:clamp(48px,6.8vw,105px);padding:0;display:grid;place-items:center}
+.tile svg,.slot svg{width:100%;height:100%;min-height:0;max-height:100%}.tile,.slot{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}.slot{border-style:dashed}.tile.lit,.slot.filled{background:#ffe3a1;border:2px solid #d99924}
+.joined{display:flex;gap:0;padding:0 1em;background:#ffe3a1;border-radius:18px}
+.joined svg{width:clamp(44px,5.6vw,95px);margin:0 -.32em}
+dialog{border:none;border-radius:24px;padding:1.4em;color:inherit;width:min(92%,520px)}
+dialog::backdrop{background:#123f3b88}dialog h2{margin:0}dialog p{margin:.8em 0}
+#printout{display:none}
+@media(max-width:850px){
+main{display:block}nav{flex-direction:row;gap:.3em;margin-bottom:.6em}nav button{flex:1;justify-content:center;padding:.2em}nav small,nav button span:last-child{display:none}
+.activities{padding:.45em}.activities button{flex-direction:column;gap:.25em;font-size:.85em;padding:.55em .1em}
+#content{padding:.9em .75em .45em}footer{padding:.45em .65em .85em}.controls span{display:none}.brand{font-size:1.17em}.controls{gap:.3em}header button{padding:.55em}section{gap:.4em}.picture{width:32%;padding:.3em}.picture svg{height:17vh}
+#again{font-size:.75em;right:.4em;bottom:.4em}#status{font-size:.72em}.strip{gap:.28em}.words{padding:.5em .2em}.tile,.slot{width:clamp(38px,12vw,75px);height:clamp(38px,12vw,75px)}}
+@media(max-height:740px) and (min-width:851px){header{padding:.6em 0}#content{padding-top:.6em}.activities{padding:.4em}#caption{margin:.4em auto}aside{padding:.5em .9em}nav{gap:.35em}section,.scene,#trace{min-height:160px;height:30vh}.words{gap:.5em;padding:.35em}.words button.outline,.words button.primary{padding:.4em .8em}.tile,.slot{width:min(6vw,9vh);height:min(6vw,9vh)}}
+@media(prefers-reduced-motion:reduce){.draw{animation:none}button{transition:none}}
+#hint{font-size:.84em;padding:.32em .68em;margin-left:auto;white-space:nowrap}
+.legacy .icon,.legacy .brand svg,.legacy nav .letter{margin-right:.4em}
+.legacy nav button{margin-bottom:.32em}.legacy .controls button,.legacy .strip>*{margin:0 .16em}
+.legacy .picture{margin:0 .4em}.legacy .words>.strip+.strip{margin-top:.45em}
+@media(max-width:850px){.legacy nav .letter,.legacy .activities .icon{margin:0}.legacy .strip>*{margin:0 .08em}.legacy .picture{margin:0 .12em}aside{flex-wrap:wrap}}
+@page{size:A4;margin:14mm}
+@media print{
+body{background:white;color:#111;font:14pt Arial,sans-serif}#app,dialog{display:none!important}#printout{display:block}.page{break-after:page}.page:last-child{break-after:auto}.page h2{font-size:23pt;margin:.2em 0}.page h3{margin:1em 0 .4em}.page p{margin:.35em 0}.page .row svg{width:30mm;height:30mm}.page .rule{width:100%;height:34mm}.page .box{width:18mm;height:18mm;border:1pt solid black;display:inline-block;margin:0 2mm}.page .answer{border-bottom:1pt solid #444;width:70mm;height:18mm}.page .row{justify-content:space-evenly}.page .mark{filter:grayscale(1)}}
+</style></head>
+<body>
+<div id="app">
+<header><div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="16" fill="#145d50"/><path d="M24 37V26" stroke="#fff9da" stroke-width="4" stroke-linecap="round"/><path fill="#c1e87c" d="M24 28Q8 29 8 14Q24 13 24 28"/><path fill="#ffe497" d="M24 26Q23 9 40 9Q40 26 24 26"/></svg>Sound Garden</div><div class="controls">
+<button id="help" aria-label="Teacher guide"></button><button id="print" class="outline" aria-label="Worksheets"></button><button class="outline" id="full" aria-label="Full screen"></button>
+</div></header>
+<main><nav aria-label="Sounds"></nav><div class="card">
+<div class="activities" role="group" aria-label="Activities"></div>
+<div id="content"><div id="eyebrow" class="eyebrow"></div><h1></h1><section></section>
+<div id="caption" role="status"></div><aside></aside></div>
+<footer><button id="back"></button><div id="status"></div><button id="next" class="primary"></button></footer>
+</div></main></div>
+<dialog><div class="row"><h2></h2><button id="close" aria-label="Close">✕</button></div><div id="info"></div></dialog>
+<div id="printout"></div>
+<script type="application/json" id="lessons">
+[
+{"l":"s","pair":["sun","sock"],"other":"nest","color":"#ffe098","title":"A sock in the sun","story":"Sana hangs a wet sock in the sun. Soon it is dry!","cue":"Let the air flow between your teeth. Hold /s/ like a soft hiss. Say sun and sock slowly.","write":"Start near the top right. Curve left, bend back and sweep round to the left.","words":["sat","sit","sip"]},
+{"l":"a","pair":["apple","ant"],"other":"pen","color":"#ffcdc2","title":"A tiny visitor","story":"An ant climbs up an apple. At the top it stops for a snack.","cue":"Open your mouth for the short /æ/ in apple and ant. Keep it short. Avoid the letter name.","write":"Curve round to the left, close the circle, then slide straight down the right side.","words":["at","am","an"]},
+{"l":"t","pair":["tent","tree"],"other":"sun","color":"#bce5d2","title":"Under the tree","story":"Tariq puts a tent under a tree. Tap, tap! Two twigs land on top.","cue":"Touch the ridge behind your top teeth with your tongue. Release a quick /t/ without adding ‘uh’.","write":"Start high. Go down, curve a little to the right, then lift and cross from left to right.","words":["at","sat"]},
+{"l":"i","pair":["ink","insect"],"other":"tent","color":"#cadcfb","title":"An inky trail","story":"An insect steps in blue ink. It leaves tiny dots on Iqra’s page.","cue":"Relax your lips. Say the short /ɪ/ at the start of ink and insect. Compare it with the vowel in sit.","write":"Start at the middle line. Pull straight down to the bottom line. Lift and add a dot above.","words":["it","sit","sat"]},
+{"l":"p","pair":["pen","pear"],"other":"ant","color":"#efcff3","title":"A pear on paper","story":"Papa picks a pear. Paro draws it with a purple pen.","cue":"Close both lips and release a small puff of air for /p/. Stop before adding a vowel.","write":"Start at the middle line. Go below the bottom line. Come back up, curve right and round to the stem.","words":["pat","tap","tip","sip","pit"]},
+{"l":"n","pair":["nest","net"],"other":"apple","color":"#ffd5ac","title":"A nest by the river","story":"Nida lifts her fishing net. Nearby, a bird settles in its nest.","cue":"Touch the ridge behind your top teeth. Let your voice hum through your nose for /n/. Try nest and net.","write":"Go down to the line. Travel back up the stem, arch over to the right and come down.","words":["pin","pan","nap","tin","nip","tan"]}
+]
+</script>
+<script>
+'use strict';
+if(!Element.prototype.replaceChildren) Element.prototype.replaceChildren=function(...nodes){this.textContent='';this.append(...nodes)};
+const $=s=>document.querySelector(s), data=JSON.parse($('#lessons').textContent);
+// Older classroom browsers sometimes implement grid gaps but lack flex gaps.
+const probe=document.createElement('div');
+probe.style='display:flex;flex-direction:column;row-gap:1px';
+probe.innerHTML='<div></div><div></div>';document.body.append(probe);
+if(probe.scrollHeight!==1) document.body.classList.add('legacy');
+probe.remove();
+const icons={
+guide:'M12 21S7 17 2 19V4Q7 2 12 6Q17 2 22 4V19Q17 17 12 21V6',
+print:'M6 9V3H18V9M6 17H3V9H21V17H18M6 14H18V22H6Z',
+full:'M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15',
+find:'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21',
+write:'M4 20L5 15L17 3L21 7L9 19ZM14 6L18 10',
+blend:'M2 12H10M6 8L10 12L6 16M22 12H14M18 8L14 12L18 16',
+split:'M10 12H2L6 8M2 12L6 16M14 12H22L18 8M22 12L18 16',
+left:'M20 12H4L11 5M4 12L11 19',right:'M4 12H20L13 5M20 12L13 19',
+bulb:'M9 18C9 14 5 14 5 9A7 7 0 1 1 19 9C19 14 15 14 15 18ZM10 22H14'
+};
+function icon(key){return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+icons[key]+'"/></svg>'}
+const art={
+sun:'<g stroke="#e58919" stroke-width="6" stroke-linecap="round">'+Array.from({length:12},(_,i)=>'<path transform="rotate('+i*30+' 60 60)" d="M60 7v9"/>').join('')+'</g><circle cx="60" cy="60" r="35" fill="#ffca45"/><path d="M45 52v5m30-5v5M49 70q11 13 22 0" stroke="#57351c" stroke-width="4" stroke-linecap="round" fill="none"/>',
+sock:'<path d="M48 11H91V80Q91 94 73 100L38 111C12 115 6 84 27 76L48 67Z" fill="#ed6956"/><path fill="#ffdc81" d="M48 30H91V42H48ZM48 49H91V58H48ZM24 78Q40 85 37 111Q6 110 16 86ZM91 69Q65 70 67 102Q96 95 91 69"/> <rect x="43" y="8" width="53" height="17" rx="5" fill="#ae4341"/>',
+apple:'<path d="M60 37C9 8 2 80 36 104Q45 111 60 105Q77 112 87 101C120 63 100 13 60 37" fill="#e34d43"/><path stroke="#764321" stroke-width="7" d="M61 42Q61 18 50 11" fill="none"/><path d="M61 30Q63 5 94 7Q87 32 61 30" fill="#39875a"/><path d="M30 66Q27 50 41 47" fill="none" stroke="#ffbf9a" stroke-linecap="round" stroke-width="7"/>',
+ant:'<g stroke="#502828" fill="none" stroke-width="4" stroke-linecap="round"><path d="M57 66L47 89H36M61 68L63 92H72M70 65L83 83H94M55 55L45 38H35M67 55L65 36M84 43L73 21M93 43L106 23"/></g><g fill="#883e2d"><ellipse cx="30" cy="61" rx="23" ry="19"/><circle cx="59" cy="61" r="14"/><circle cx="90" cy="53" r="22"/></g><circle cx="96" cy="49" r="7" fill="white"/><circle cx="98" cy="49" r="4"/>',
+tent:'<path d="M5 96L44 21L87 29L116 91L76 102Z" fill="#f18844"/><path d="M5 96L44 21L76 102Z" fill="#ffcd68"/><path d="M23 97L44 51L59 100Z" fill="#763f3a"/><path d="M44 21L76 102" stroke="#b3562b" stroke-width="4"/>',
+tree:'<path stroke="#835133" stroke-width="13" d="M59 109V50"/> <circle cx="36" cy="57" r="29" fill="#318663"/><circle cx="85" cy="54" r="27" fill="#398c58"/><circle cx="56" cy="40" r="34" fill="#74b546"/><circle cx="46" cy="26" r="10" fill="#a3d366"/>',
+ink:'<rect x="20" y="36" width="80" height="71" rx="16" fill="#263f88"/><rect x="33" y="17" width="54" height="22" rx="4" fill="#132951"/><rect x="29" y="49" width="62" height="48" rx="6" fill="white"/><path d="M60 54Q36 88 60 89Q84 88 60 54" fill="#386cd6"/>',
+insect:'<g fill="#9dd1ed" stroke="#377698" stroke-width="3"><ellipse cx="31" cy="51" rx="22" ry="31"/><ellipse cx="89" cy="51" rx="22" ry="31"/><circle cx="35" cy="84" r="18"/><circle cx="85" cy="84" r="18"/></g><path stroke="#224449" stroke-width="4" d="M60 36L46 11M60 36L74 11"/><ellipse cx="60" cy="74" rx="13" ry="36" fill="#20585a"/><circle cx="60" cy="40" r="16" fill="#224449"/><path stroke="white" stroke-width="5" d="M54 36v6M66 36v6"/>',
+pen:'<g transform="rotate(37 60 60)"><rect x="49" y="4" width="22" height="85" rx="5" fill="#7551b6"/><path fill="#3b274d" d="M49 89H71L60 116ZM48 27H72V34H48Z"/><path stroke="#422760" fill="none" stroke-width="5" d="M62 10H78V46"/></g>',
+pear:'<path d="M60 31Q59 17 70 6" stroke="#69391f" stroke-width="6" fill="none"/><path fill="#36824c" d="M60 23Q33 26 26 5Q54 3 60 23"/><path d="M60 24C36 24 48 42 26 66C-12 126 132 126 94 66C72 42 84 24 60 24" fill="#a4c639"/><ellipse cx="40" cy="79" rx="7" ry="11" fill="#dbe977"/>',
+nest:'<g fill="#98d8ec" stroke="#377a90" stroke-width="2"><ellipse cx="38" cy="56" rx="16" ry="25"/><ellipse cx="78" cy="55" rx="17" ry="26"/><ellipse cx="57" cy="65" rx="16" ry="23"/></g><path d="M4 57Q62 77 116 57Q104 106 61 105Q15 106 4 57" fill="#9f5a30"/><path stroke="#e09b4f" stroke-width="6" fill="none" d="M7 60L89 95M15 83L117 63M30 97L96 77M40 70L101 83"/>',
+net:'<path d="M14 106L44 75" stroke="#995224" stroke-width="12" stroke-linecap="round"/><circle cx="71" cy="48" r="39" fill="#d9f3f2" stroke="#236b73" stroke-width="6"/><path d="M53 17V80M71 11V85M89 17V80M40 30H102M34 48H108M40 66H102" stroke="#45888f" stroke-width="3"/>'
+};
+function pic(name){return '<svg class="mark" role="img" aria-label="'+name+'" viewBox="0 0 120 120">'+art[name]+'</svg>'}
+// Letter geometry is shared by the display, stroke demonstrations and worksheets.
+const paths={
+ s:['M68 43C43 25 12 52 50 61S65 99 29 81'],
+ a:['M70 46C61 30 28 33 28 63C28 94 62 94 70 78L70 39V87'],
+ t:['M46 13V75Q46 93 69 85','M28 39H66'],
+ i:['M50 39V87','M50 17v1'],
+ p:['M30 39V115V50C42 27 78 36 76 63C75 88 45 95 30 78'],
+ n:['M29 39V87V53Q31 37 52 37Q71 37 71 56V87']
+};
+function ink(l,mode='normal'){
+ return paths[l].map((d,k)=>'<path d="'+d+'" pathLength="1" class="'+mode+'" stroke="'+(mode==='ghost'?'#b6c4c1':'currentColor')+'" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none" style="animation-delay:'+k*1.6+'s"/>').join('')
+}
+function glyph(l){return '<svg role="img" aria-label="'+l+'" viewBox="0 0 100 125">'+ink(l)+'</svg>'}
+function scene(d){
+ let flower=(x,y,c)=>'<g transform="translate('+x+' '+y+')"><path d="M0 24V0" stroke="#38815d" stroke-width="4"/><path d="M0 18Q-16 19 -15 9Q-6 8 0 18" fill="#39895c"/><path d="M0 0C-25 1 -12 -20 0 -6C10 -20 24 0 6 3C8 20 -13 18 0 0" fill="'+c+'"/><circle r="5" fill="#ffbd35"/></g>';
+ return '<div class="scene"><svg viewBox="0 0 700 250" role="img" aria-label="'+d.l+', '+d.pair.join(' and ')+'"><svg x="-550" width="1800" height="250" viewBox="-550 0 1800 250"><path d="M-550 168Q-100 70 170 152T645 126T1250 144V250H-550" fill="#a4d8b1"/><path d="M-550 185Q-160 230 160 166T650 184T1250 195V250H-550" fill="#91c976"/><path d="M-550 202Q-120 257 245 201T719 211T1250 192V250H-550" fill="#c2e581"/><g fill="white" opacity=".86"><path id="cloud" d="M-50 58Q-68 31 -36 32Q-22 -10 12 29Q51 22 44 58Z"/><path d="M307 54Q290 29 322 29Q341 -8 367 27Q402 20 400 54Z"/><path d="M653 85Q638 60 670 60Q689 23 715 58Q750 51 748 85Z"/></g></svg>'+
+ flower(22,172,'#fff')+flower(655,205,'#fa805b')+flower(305,199,'#fff')+flower(696,175,'#ffca69')+
+ '<ellipse cx="156" cy="218" rx="99" ry="11" fill="#589650" opacity=".37"/><rect x="64" y="21" width="184" height="196" rx="66" fill="#fffdf1"/><svg x="69" y="26" width="174" height="180" viewBox="0 0 100 125">'+ink(d.l)+'</svg>'+
+ d.pair.map((w,j)=>'<g transform="translate('+(320+j*165)+' '+(w==='sun'?2:61)+') scale(1.22)">'+(w==='sun'?'':'<ellipse fill="#578a46" opacity=".35" cx="60" cy="113" rx="46" ry="6"/>')+art[w]+'</g>').join('')+'</svg></div>'
+}
+const tabs=['Story','Find','Write','Blend','Split'], keys=['guide','find','write','blend','split'];
+let showTarget=false;
+let lesson=0,step=0,round=0,storageOK=false;
+const storeKey='soundgarden.phase3.v1';
+try{
+ const pos=JSON.parse(localStorage.getItem(storeKey));
+ if(Array.isArray(pos)&&pos.length===3&&pos.every(Number.isInteger)&&data[pos[0]]&&tabs[pos[1]]&&data[pos[0]].words[pos[2]]) [lesson,step,round]=pos
+}catch{}
+const host=$('section'),caption=$('#caption');
+function msg(s){caption.textContent=s}
+function speak(title,line,cue){
+ $('h1').textContent=title;msg(line);$('aside').innerHTML=icon('bulb')+'<div><b>Teacher</b> &nbsp;'+cue+'</div>'
+}
+function btn(label,fn,cls='outline'){
+ let b=document.createElement('button');b.innerHTML=label;b.className=cls;b.onclick=fn;return b
+}
+function choices(d,k){
+ const names=[...d.pair];names.splice((k+1)%3,0,d.other);return names
+}
+function find(d){
+ const names=choices(d,lesson),picked=new Set();
+ speak('Which two start with '+d.l+'?','Point to a picture. Say its name.','Name the pictures from left to right — '+names.join(', ')+'. Ask for the first sound.');
+ names.forEach(name=>{
+ let b=btn(pic(name)+'<span class="cue"></span>',()=>{
+ host.querySelectorAll('.miss').forEach(el=>{el.classList.remove('miss');el.lastChild.textContent=''});
+ if(d.pair.includes(name)){
+ picked.add(name);b.classList.add('good');b.lastChild.textContent='✓';
+ msg(picked.size===2?'You found both! '+d.pair.join(' and ')+'.':'Yes, '+name+'! Look for one more.')
+ }else{b.classList.add('miss');b.lastChild.textContent='↻';msg('Try again. Listen to the start of '+name+'.')}
+ },'picture');b.dataset.name=name;host.append(b)
+ })
+}
+function trace(d){
+ speak('Watch, then write',d.write,'Trace in the air together. Copy the letter on paper. Start at the orange dot.');
+ const l=d.l,[x,y]=paths[l][0].match(/\d+/g);
+ host.innerHTML='<svg id="trace" viewBox="0 0 300 130" aria-label="How to form '+l+'"><path d="M0 10H300M0 92H300M0 120H300" stroke="#a3bfbc"/><path d="M0 34H300" stroke="#9ab9b6" stroke-dasharray="5 4"/><g transform="translate(100)">'+ink(l,'ghost')+ink(l,'draw')+'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#f2752c"/></g></svg>';
+ const b=btn('↻ Replay',()=>{host.querySelectorAll('.draw').forEach(p=>{p.style.animationName='none';p.getBoundingClientRect();p.style.animationName='ink'})});b.id='again';host.append(b)
+}
+function wordGame(d){
+ const oral=lesson<2,split=step===4,word=d.words[round],letters=word.split('');
+ const sounds={s:'s',a:'æ',t:'t',i:'ɪ',p:'p',n:'n',m:'m'};
+ const parts=letters.map(l=>'/'+sounds[l]+'/').join('  ');
+ let count=0;
+ const prompt=oral?'Listen and tap once for each sound.':split?'Choose the letters in sound order.':'Tap the sounds from left to right.';
+ const cue=split?'Say “'+word+'” once. Ask the class to stretch it out.':oral?'Say '+parts+' separately. Ask children to join the sounds.':'Point under each letter and say its sound. Sweep across to read the word.';
+ speak(split?'Break it into sounds':'Blend the sounds',prompt,cue);
+ if(split){
+ const note=$('aside div');
+ const toggle=btn('',()=>{showTarget=!showTarget;update()});
+ function update(){
+ note.innerHTML='<b>Teacher</b> &nbsp;'+(showTarget?cue:'Dictate word '+(round+1)+' from the guide. Ask for one sound at a time.');
+ toggle.textContent=showTarget?'Hide word':'Show word'
+ }
+ toggle.id='hint';$('aside').append(toggle);update()
+ }
+ host.innerHTML='<div class="words"><div class="strip" id="slots"></div><div class="strip" id="bank"></div><div class="strip" id="actions"></div></div>';
+ const slots=$('#slots'),bank=$('#bank'),actions=$('#actions');
+ function hit(j){
+ if(count===letters.length)return;
+ if(j!==count){msg('Try the next sound from the left.');return}
+ let el=slots.children[count++];
+ if(oral)el.innerHTML='●';else if(split)el.innerHTML=glyph(letters[j]);
+ el.classList.add('lit','filled');
+ msg(count===letters.length?(split?'Check the sounds together.':'Now say the whole word.'):'Keep going…');
+ if(count===letters.length){
+ bank.remove();
+ const reveal=btn(split?'Check':'Join',()=>{
+ if(!oral){slots.className='joined';slots.innerHTML=letters.map(glyph).join('')}
+ msg(split?parts+'  →  '+word:'The word is “'+word+'”.');
+ actions.replaceChildren(btn('↻ Repeat',render),btn(round===d.words.length-1?'First word':'Next word',()=>{round=(round+1)%d.words.length;render()},'primary'))
+ },'primary');actions.append(reveal)
+ }
+ }
+ letters.forEach((l,j)=>{
+ const el=document.createElement(split&&!oral?'div':'button');
+ el.className=split&&!oral?'slot':'tile';el.innerHTML=oral?String(j+1):split?'':glyph(l);
+ if(el.tagName==='BUTTON')el.onclick=()=>hit(j);
+ slots.append(el)
+ });
+ if(split&&!oral){
+ data.slice(0,lesson+1).forEach(({l})=>bank.append(btn(glyph(l),()=>{
+ if(l===letters[count])hit(count);else msg('Listen again. Which sound comes here?')
+ },'tile')))
+ }else bank.remove();
+ actions.append(btn('↻ Reset',render),btn('Skip word',()=>{round=(round+1)%d.words.length;render()}))
+}
+function move(n,m){lesson=n;step=m;round=0;render()}
+function advance(delta){
+ const p=lesson*5+step+delta;
+ if(p===30)return move(0,0);
+ if(p>=0&&p<30)move(Math.floor(p/5),p%5)
+}
+function render(){
+ showTarget=false;
+ let d=data[lesson];
+ try{localStorage.setItem(storeKey,JSON.stringify([lesson,step,round]));storageOK=true}catch{storageOK=false}
+ $('nav').innerHTML='<small>First sounds</small>';
+ data.forEach((v,k)=>{
+ let b=btn('<span class="letter" style="background:'+v.color+'">'+glyph(v.l)+'</span><span>'+v.pair[0]+'</span>',()=>move(k,0),'');
+ if(k===lesson)b.setAttribute('aria-current','step');$('nav').append(b)
+ });
+ $('.activities').replaceChildren();
+ tabs.forEach((t,k)=>{
+ let b=btn(icon(keys[k])+t,()=>move(lesson,k),'');b.setAttribute('aria-pressed',step===k);$('.activities').append(b)
+ });
+ $('#eyebrow').textContent='Lesson '+(lesson+1)+' of 6  ·  '+(step<3?'Sound '+d.l.toUpperCase():(lesson<2?'Oral practice':'Word practice')+'  ·  '+(round+1)+' / '+d.words.length);
+ host.replaceChildren();
+ if(step===0){speak(d.title,d.story,d.cue);host.innerHTML=scene(d)}
+ if(step===1)find(d);
+ if(step===2)trace(d);
+ if(step>2)wordGame(d);
+ $('#back').disabled=!lesson&&!step;$('#back').innerHTML=icon('left')+'Back';
+ $('#next').innerHTML=(step===4?(lesson===5?'Start over':'Next lesson'):tabs[step+1])+icon('right');
+ $('#status').textContent=(step+1)+' / 5 · '+(storageOK?'Saved here':'Session only');
+}
+$('#back').onclick=()=>advance(-1);$('#next').onclick=()=>advance(1);
+const modal=$('dialog');
+function menu(guide){
+ $('h2').textContent=guide?'Teaching together':'Worksheets';
+ $('#info').innerHTML=guide?'<p>Read each story aloud. Model the sound, then invite everyone to repeat. Choose Find to sort pictures and Write to demonstrate the strokes.</p><p>For s and a, play by ear. In Blend, say each sound and tap the numbers in order. In Split, say the word and let children count the sounds. From t onwards, use the letter tiles. Choose Next word to practise again.</p><p>Use ← → or Page Up and Page Down to move between activities. Press Esc to leave full screen. Print the current sheet or all six. For task 3 on each sheet, dictate the first word in its list.</p><p>This teacher-led demo has no recorded speech. This browser remembers your last lesson, activity and word when storage is available. It keeps no pupil records.</p>':'<p>Use A4 portrait paper. Read the picture names aloud before children circle their answers.</p>';
+ if(guide){
+ const pack=data[lesson];
+ $('#info').insertAdjacentHTML('afterbegin','<p><b>Lesson '+(lesson+1)+' dictation</b><br>'+pack.words.map((w,i)=>(i+1)+'. '+w).join(' &nbsp; ')+'</p>')
+ }
+ if(!guide){
+ $('#info').append(btn('Current sheet · '+data[lesson].l,()=>printSheets([lesson]),'primary'),btn('All six sheets',()=>printSheets([0,1,2,3,4,5])))
+ }
+ modal.showModal()
+}
+for(const [id,label] of [['help','Guide'],['print','Worksheets'],['full','Full screen']]){
+ $('#'+id).innerHTML=icon(id==='help'?'guide':id)+'<span>'+label+'</span>'
+}
+$('#help').onclick=()=>menu(true);$('#print').onclick=()=>menu(false);$('#close').onclick=()=>modal.close();
+$('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{msg('Use the full screen option in your browser menu.')}};
+document.onfullscreenchange=()=>{$('#full span').textContent=document.fullscreenElement?'Exit full screen':'Full screen';$('#full').ariaLabel=$('#full span').textContent};
+document.onkeydown=e=>{
+ if(modal.open||e.altKey||e.ctrlKey||e.metaKey)return;
+ const delta={ArrowRight:1,PageDown:1,ArrowLeft:-1,PageUp:-1}[e.key];
+ if(delta){e.preventDefault();advance(delta)}
+};
+function sheet(k){
+ const d=data[k],w=d.words[0],names=choices(d,k).reverse();
+ const line=(n)=>'<svg class="rule" viewBox="0 0 660 128"><path d="M0 10H660M0 92H660M0 120H660" stroke="#666"/><path d="M0 34H660" stroke="#888" stroke-dasharray="6 4"/>'+Array.from({length:n},(_,i)=>'<g transform="translate('+i*93+')" color="#222">'+ink(d.l,i?'ghost':'normal')+'</g>').join('')+'</svg>';
+ return '<article class="page"><h2>Sound Garden &nbsp; / &nbsp; '+(k+1)+' &nbsp; · &nbsp; '+d.l+'</h2><p>Name ________________________ &nbsp; Date ___________</p><h3>1 &nbsp; Circle the two pictures starting with '+d.l+'.</h3><div class="row">'+names.map(pic).join('')+'</div><p>Teacher, say these names aloud — '+names.join(', ')+'.</p><h3>2 &nbsp; Trace the letters. Write more on the next line.</h3>'+line(4)+line(0)+'<h3>3 &nbsp; '+(k<2?'Listen and mark one box for each sound.':'Read the words aloud. Then cover them.')+'</h3><p>'+(k<2?'Teacher, say “'+w+'” slowly.':d.words.join(' &nbsp; · &nbsp; '))+'</p>'+(k<2?'':'<p>Listen to your teacher. Write one letter in each box.</p>')+'<div class="row"><div>'+'<span class="box"></span>'.repeat(k<2?4:w.length)+'</div></div><h3>4 &nbsp; Draw another thing that starts with '+d.l+'.</h3></article>'
+}
+function printSheets(indices){modal.close();$('#printout').innerHTML=indices.map(sheet).join('');window.print()}
+window.addEventListener('beforeprint',()=>{if(!$('#printout').children.length)$('#printout').innerHTML=sheet(lesson)});
+window.addEventListener('afterprint',()=>$('#printout').replaceChildren());
+render();
+</script></body></html>

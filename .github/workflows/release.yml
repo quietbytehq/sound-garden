@@ -1,0 +1,106 @@
+name: Build and release
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: ./build.sh
+      - name: Capture screenshots from the offline application
+        run: |
+          mkdir -p screenshots
+          for mode in story find; do
+            cp src/index.html "$mode.html"
+            if [ "$mode" = find ]; then sed -i 's/^render();$/move(0,1);/' "$mode.html"; fi
+            google-chrome --headless --no-sandbox --disable-gpu --user-data-dir="$(mktemp -d)" --window-size=1280,720 --screenshot="$PWD/screenshots/$mode.png" "file://$PWD/$mode.html"
+            test -s "screenshots/$mode.png"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots/*.png
+  linux:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Package Linux and portable HTML
+        run: |
+          curl -fsSL https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -o /tmp/appimagetool
+          chmod +x /tmp/appimagetool
+          PATH="/tmp:$PATH" ./build.sh --appimage
+      - uses: snapcore/action-build@v1
+        id: snap
+      - run: cp "${{ steps.snap.outputs.snap }}" dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages-linux
+          path: dist/*
+          if-no-files-found: error
+  windows:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        run: |
+          $env:GARDEN_VERSION = (Get-Content VERSION -Raw).Trim()
+          if ("v$env:GARDEN_VERSION" -ne $env:GITHUB_REF_NAME) { throw "Wrong version" }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" packaging\windows.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages-windows
+          path: dist/*.exe
+          if-no-files-found: error
+  release:
+    needs: [linux, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: packages-*
+          merge-multiple: true
+          path: dist
+      - name: Attach packages to this tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          sha256sum *.html *.snap *.AppImage *.deb *.exe > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Sound Garden ${GITHUB_REF_NAME}" --notes "QuietByte offline phonics release." ./*
+  edge:
+    needs: release
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: sound-garden-store
+      cancel-in-progress: false
+    environment: snap-edge
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages-linux
+      - name: Upload one approved revision to edge
+        env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        run: |
+          set -eu
+          test -n "$SNAPCRAFT_STORE_CREDENTIALS"
+          set -- *.snap
+          test "$#" = 1 && test -f "$1" || exit 1
+          sudo snap install snapcraft --classic
+          snapcraft upload "$1" --release=edge

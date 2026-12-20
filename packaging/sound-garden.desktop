@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Sound Garden
+Comment=Practise early reading offline
+Type=Application
+Exec=sound-garden
+Icon=sound-garden
+Terminal=false
+Categories=Education;KidsGame;

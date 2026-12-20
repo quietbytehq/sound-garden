@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+if [ -n "${SNAP:-}" ] && [ "${SNAP_NAME:-}" = sound-garden ]; then
+  exec xdg-open "$SNAP/index.html"
+fi
+root=${APPDIR:-}
+# An AppImage mount disappears when AppRun exits. Keep a stable local copy.
+if [ -n "$root" ]; then
+  dir="${XDG_DATA_HOME:-$HOME/.local/share}/sound-garden"
+  mkdir -p "$dir"
+  cp "$root/usr/share/sound-garden/index.html" "$dir/index.html"
+  exec xdg-open "$dir/index.html"
+fi
+exec xdg-open /usr/share/sound-garden/index.html

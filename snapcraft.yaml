@@ -1,0 +1,25 @@
+name: sound-garden
+version: '0.1.0'
+base: core24
+grade: devel
+confinement: strict
+license: Apache-2.0
+summary: Teach six first sounds through offline phonics activities
+description: |
+  Teach early reading using illustrated stories, letter formation,
+  picture recognition, blending, segmenting and printable worksheets.
+  Opens the included local lesson in your desktop browser.
+icon: packaging/icon.svg
+apps:
+  sound-garden:
+    command: launch
+    plugs: [desktop]
+    desktop: sound-garden.desktop
+parts:
+  garden:
+    plugin: nil
+    source: .
+    override-build: |
+      install -m 755 packaging/launch "$CRAFT_PART_INSTALL/launch"
+      cp src/index.html LICENSE NOTICE packaging/icon.svg "$CRAFT_PART_INSTALL/"
+      sed 's|^Icon=.*|Icon=${SNAP}/icon.svg|' packaging/sound-garden.desktop > "$CRAFT_PART_INSTALL/sound-garden.desktop"

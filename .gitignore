@@ -1,0 +1,17 @@
+dist/
+build/
+target/
+node_modules/
+*.snap
+*.deb
+*.AppImage
+*.exe
+*.zip
+*.msi
+*.log
+*.tar*
+*.pem
+.env*
+*.key
+__pycache__/
+.DS_Store
